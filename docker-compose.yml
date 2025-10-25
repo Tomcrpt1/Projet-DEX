@@ -1,0 +1,36 @@
+version: '3.9'
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: syntra
+      POSTGRES_PASSWORD: syntra
+      POSTGRES_DB: syntra
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+  indexer:
+    build:
+      context: ./packages/indexer
+      dockerfile: Dockerfile
+    depends_on:
+      - postgres
+      - redis
+    environment:
+      DATABASE_URL: postgresql://syntra:syntra@postgres:5432/syntra
+      REDIS_URL: redis://redis:6379/0
+      RPC_URL: ${RPC_URL}
+      REGISTRY_ADDRESS: ${REGISTRY_ADDRESS}
+      FACTORY_ADDRESS: ${FACTORY_ADDRESS}
+      FEE_VAULT_ADDRESS: ${FEE_VAULT_ADDRESS}
+      START_DATE: ${START_DATE}
+      PORT: 3001
+    ports:
+      - "3001:3001"
+volumes:
+  pgdata:

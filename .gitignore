@@ -1,0 +1,9 @@
+out/
+broadcast/
+cache/
+.env
+node_modules/
+packages/**/node_modules/
+packages/**/dist/
+packages/**/.turbo/
+coverage/
